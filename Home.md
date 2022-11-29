@@ -67,11 +67,6 @@ This way you can separately configure input sources and output `tables/views` in
 Note that the `environment` setting is not automatically present in a dbt profile.
 
 
-# ~~Materializations~~
-
-I~~n dbt, a transformation step is called a model; defined by a SELECT statement embedded in a jinja2 template. Its FROM clause may reference source tables and/or other upstream models. A model is also the dataset resulting from this transformation - the SQL object it will be materialized in. Will it be a Common Table Expression used in downstream models ? A view ? A table ? Don't worry, just change the materialized parameter's value, and dbt will do that for you !~~ [Jared: this is dbt background knowledge - don’t need]
-
-
 ## Dremio's SQL specificities
 
 Tables and views cannot coexist in a same database/datalake. So the usual dbt database+schema (equivalent to dremio_space+space_folder) configuration stands only for views. Seeds, tables, incrementals and even stored tests will use a parallel datalake+root_path (equivalent to object_storage_source+storage_path) configuration.
