@@ -2,7 +2,7 @@
 
 # Relation types
 
-With Dremio, a relation can be of type `view`, `table`, or `materializedview`. Relations of type `materializedview` are always mapped to  Dremio reflections.
+With Dremio, relations can be of type `view`, `table`, or `materializedview`. Relations of type `materializedview` are always mapped to  Dremio reflections.
 
 # Datasets
 
