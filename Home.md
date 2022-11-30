@@ -2,7 +2,7 @@
 
 # Relation types
 
-In dbt's world, a Dremio relation can be either a `view` or a `table`. A Dremio reflection - a dataset materialization with a refresh policy - will be mapped to a dbt `materializedview` relation.
+With Dremio, a relation can be of type `view`, `table`, or `materializedview`. Relations of type `materializedview` are always mapped to  Dremio reflections.
 
 # Datasets
 
