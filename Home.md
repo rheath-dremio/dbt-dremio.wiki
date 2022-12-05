@@ -1,4 +1,4 @@
-# Dataset Locations
+## Dataset Locations
 
 There are four possible locations for datasets: 
 
@@ -9,7 +9,7 @@ There are four possible locations for datasets:
 | Space | Database | Create views<br>Read views  | 
 | Distributed shared storage ($scratch source) | N/A | Create tables<br>Read tables | 
 
-# Space Folders (dbt: Schemas)
+## Space Folders (dbt: Schemas)
 
 In Dremio, folders (dbt: schemas) in spaces are recursive, like filesystem folders : `dbt.internal."my very strange folder's name"`, and dots are not allowed in sub-folder's names. For each space, there is a “root” folder, known as `no_schema`by the adapter. So, in order to materialize a models contained in the  `my_dbt_project/models/examples`a folder at the root folder of the `track17`space, one will configure it in `my_dbt_project/dbt_project.yml`as :
 
