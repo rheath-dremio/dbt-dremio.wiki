@@ -6,9 +6,9 @@ With Dremio, relations can be of type `view`, `table`, or `materializedview`. Re
 
 # Dataset Locations
 
-There are three possible locations for datasets: external sources (RDBMS and NoSQL sources), object storage (datalake) and spaces. External sources are read only, while datalakes and spaces are read/write. Spaces can contain views only:
+There are four possible locations for datasets: external sources (RDBMS and NoSQL sources), object storage (datalake) and spaces. External sources are read only, while datalakes and spaces are read/write. Spaces can contain views only:
 
-| location | can create table | can drop table | can create/drop view|
+| Location | Equivalent in dbt | an create table | can drop table | can create/drop view|
 |---|---|---|---|
 | external source| no | no| no|
 | object storage (dbt: datalake) | if CTAS (CREATE TABLE AS) is allowed on this source | if DROP TABLE is allowed on this source  | no|
