@@ -236,7 +236,7 @@ In Dremio spaces.
 
 | Configuration | Description |
 | --- | --- | 
-| `dremio_space` | The value of the Dremio space in which to create views. The dbt alias is `database`.<br>The default value is `@<username>`, where `<username>` is the username in Dremio.<br>Non-default values correspond to the name in this location in the **Spaces** section of the Datasets page in Dremio: <img src="/images/dbt-Spaces.png" alt="Spaces1"/> |
+| `dremio_space` | The value of the Dremio space in which to create views. The dbt alias is `database`.<br>The default value is `@<username>`, where `<username>` is the username in Dremio.<br>Non-default values correspond to the name in this location in the **Spaces** section of the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Spaces.png" alt="Name of a space in Dremio"/> |
 | `dremio_space_folder` | The folder in the Dremio space in which to create views. The dbt alias is `schema`. <br>The default is the root level of the space, and is represented by the value `no_schema`. <br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SpacesPath.png" alt="Folder1.Folder2" alt="Folder1.Folder2"/> Nested folders are separated with periods. Do not include the root `no_schema` in the paths of views.|
 
 Paths in space are recursive, like filesystem folders : `dbt.internal."my folder's name"`. Dots are not allowed in folder names. 
