@@ -9,7 +9,6 @@ For an overview of what seeds are, refer to [Seeds](https://docs.getdbt.com/docs
 | --- | --- |   
 | `object_storage_source` | The name of the filesystem in which to store seeds. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
 | `object_storage_path` | The path in the filesystem in which to store seeds. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
-*(The images are in the `Attachments` folder for this task.)*
 
 > [!Question]
 > What is the `file` configuration for? for providing the name of the file for a seed.
@@ -28,7 +27,6 @@ A Dremio table (also known as a physical dataset) is a `table` materialization t
 | --- | --- |   
 | `object_storage_source` | The name of the filesystem in which to create tables. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
 | `object_storage_path` | The path in the filesystem in which to create tables. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
-*(The images are in the `Attachments` folder for this task.)*
 
 > [!Question]
 > What is the `file` configuration for?
@@ -142,7 +140,6 @@ For an overview of what incremental models are, see [Incremental Models](https:/
 | --- | --- |   
 | `object_storage_source` | The name of the filesystem in which to create tables from incremental models. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
 | `object_storage_path` | The path in the filesystem in which to create tables from incremental models. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
-*(The images are in the `Attachments` folder for this task.)*
 
 > [!Question]
 > What is the `file` configuration for?
@@ -240,7 +237,6 @@ In Dremio spaces.
 | --- | --- | 
 | `dremio_space` | The value of the Dremio space in which to create views. The dbt alias is `database`.<br>The default value is `@<username>`, where `<username>` is the username in Dremio.<br>Non-default values correspond to the name in this location in the **Spaces** section of the Datasets page in Dremio: <img src="/images/dbt-Spaces.png" alt="Spaces1"/> |
 | `dremio_space_folder` | The folder in the Dremio space in which to create views. The dbt alias is `schema`. <br>The default is the root level of the space, and is represented by the value `no_schema`. <br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SpacesPath.png" alt="Folder1.Folder2" alt="Folder1.Folder2"/> Nested folders are separated with periods. Do not include the root `no_schema` in the paths of views.|
-*(The images are in the `Attachments` folder for this task.)*
 
 Paths in space are recursive, like filesystem folders : `dbt.internal."my folder's name"`. Dots are not allowed in folder names. 
 The root level of a space is represented as `no_schema`. To materialize a model contained in the folder  `my_dbt_project/models/examples` at the root folder of the space `mySpace`, you would set the `examples` configuration in `my_dbt_project/dbt_project.yml` like this:
