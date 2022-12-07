@@ -15,7 +15,7 @@ For an overview of what seeds are, refer to [Seeds](https://docs.getdbt.com/docs
 > What is the `file` configuration for? for providing the name of the file for a seed.
 
 
-# Models
+# Materializations
 
 ## Tables
 A Dremio table (also known as a physical dataset) is a `table` materialization that is either created directly from a source or is created from a seed.
@@ -130,7 +130,7 @@ The `partitioning` configuration is an optional configuration for partitioning a
 ```
 
 
-## Incremental Models
+## Incremental Materializations
 For an overview of what incremental models are, see [Incremental Models](https://docs.getdbt.com/docs/build/incremental-models) in the dbt documentation.
 
 ### Where to Create Them
@@ -227,7 +227,7 @@ The `partitioning` configuration is an optional configuration for partitioning a
 
 
 ## Views
-A Dremio view (also known as a virtual dataset) is based on a Dremio table.
+A Dremio view (also known as a virtual dataset) is a `view` materialization that is based on a Dremio table.
 > [!Question]
 > What is the `alias` configuration for? for providing the name of the view?
 
