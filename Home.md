@@ -1,244 +1,85 @@
-# Dataset Locations
+# Seeds
+For an overview of what seeds are, refer to [Seeds](https://docs.getdbt.com/docs/build/seeds) in the dbt documentation. 
 
-There are four possible locations for datasets: 
+## Where to Store Them
+- Object storage
+- Scratch storage
 
-| Location | Equivalent in dbt | Actions allowed | 
-|---|---|---|
-| External source (RDBMS and NoSQL sources) | N/A | Read tables |
-| Object storage| Datalake | Create tables, if CTAS (CREATE TABLE AS) is allowed on the source<br>Drop tables, if DROP TABLE is allowed on the source<br>Read tables  |
-| Space | Database | Create views<br>Read views  | 
-| Distributed shared storage ($scratch source) | N/A | Create tables<br>Read tables | 
+| Configuration | Description |
+| --- | --- |   
+| `object_storage_source` | The name of the filesystem in which to store seeds. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
+| `object_storage_path` | The path in the filesystem in which to store seeds. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
+*(The images are in the `Attachments` folder for this task.)*
 
-# Space Folders (dbt: Schemas)
+> [!Question]
+> What is the `file` configuration for? for providing the name of the file for a seed.
 
-In Dremio, folders (dbt: schemas) in spaces are recursive, like filesystem folders : `dbt.internal."my very strange folder's name"`, and dots are not allowed in sub-folder's names. For each space, there is a “root” folder, known as `no_schema`by the adapter. So, in order to materialize a models contained in the  `my_dbt_project/models/examples`a folder at the root folder of the `track17`space, one will configure it in `my_dbt_project/dbt_project.yml`as :
 
+# Models
 
-```
-models:
-  my_dbt_project:
-    examples:
-      +dremio_space: track17
-      +space_folder: no_schema
-```
+## Tables
+A Dremio table (also known as a physical dataset) is a `table` materialization that is either created directly from a source or is created from a seed.
 
+### Where to Create Them
+- Object storage
+- Scratch storage
 
-This overrides what would be under the .dbt/profiles.yaml file for that project.
+| Configuration | Description |
+| --- | --- |   
+| `object_storage_source` | The name of the filesystem in which to create tables. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
+| `object_storage_path` | The path in the filesystem in which to create tables. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
+*(The images are in the `Attachments` folder for this task.)*
 
-Note that you can also use the equivalent dbt terminology i.e. `+database: track17`, `+schema: no_schema`
+> [!Question]
+> What is the `file` configuration for?
 
-Folders that do not exist will be created as long as the user running the models has the appropriate permissions. However, the space needs to be created in Dremio before running the models. Space creation should be an administrative task and dbt should only operate on already existing spaces and data lakes.
+### Formatting
+The `format` configuration is an optional configuration that determines the format of a persisted table. 
 
+For `table` materializations created from sources, you can specify the `format` configuration in a project file or a property file. For `table` materializations created from seeds, you can specify the `format` configuration in a project file, a property file or a `config` block. See [Model Confgurations](https://docs.getdbt.com/reference/model-configs) in the dbt documentation.
 
-# Rendering of a relation
+Possible values for both types of `table` materializations:
+- `iceberg`: Formats persisted tables as Apache Iceberg tables.
+- `json`: Formats persisted tables as JSON files.
+- `parquet`: Formats persisted tables as Parquet files.
+- `text`: Formats persisted tables as CSV files.
 
-Because dremio accepts almost any string character in the objects' names, the adapter will double quote each part of the source.folder.identifier (dbt: database.schema.identifier) tryptic with the following rules concerning schema :
+Additional possible values for `table` materializations created directly from sources:
+- `delta`: Formats source tables as Delta Lake tables.
+- `excel`: Formats source tables as Microsoft Excel files.
 
-
-
-* if space folder (dbt: schema) is equal to `no_schema`, the root folder name will not be included, leading to a simple `"space"."identifier"` being rendered
-* if space folder (dbt: schema) spans multiple folders, each folder's name will be double quoted, leading to `"space"."folder"."sub-folder"."sub-sub-folder"."identifier"`.
-
-
-## Environments
-
-[Jared: not sure if all this information is needed, although I tested it and it works]
-
-A same dremio installation could handle several data environments (dev, prod, etc.). In order to group sources by environment, you can add the optional `environment` configuration in `.dbt/profiles.yml`to map data environments between Dremio and dbt :
-
-
-
-* On Dremio: when adding a data source, add a desired prefix the name of the source. For example, if adding a Postgres data source containing ‘gold’ flight recordings data, name the data source `gold_flight_recordings`(alternatively you could go with almost any prefix: `prod`, `dev`, `bronze`, etc.).
-* Add the `environment: gold` configuration in `.dbt/profiles.yml`
-* In a dbt model: use  :`{{target.environment}}_flight_recordings` to resolve to `gold_flight_recordings`datasource
-
-This way you can separately configure input sources and output `tables/views` in `object storage/spaces`.
-
-Note that the `environment` setting is not automatically present in a dbt profile.
-
-
-## Dremio's SQL specificities
-
-Tables and views cannot coexist in a same database/datalake. So the usual dbt database+schema (equivalent to dremio_space+space_folder) configuration stands only for views. Seeds, tables, incrementals and even stored tests will use a parallel datalake+root_path (equivalent to object_storage_source+storage_path) configuration.
-
-
-## Seed
-
-A seed can be viewed as a kind of static model; defined by a csv file, this is also a kind of version controled source table. Seeds create tables in object storage only, not spaces.
-
-| adapter's specific configuration   | type   | required   | default  |
-|---|---|---|---|
-| object_storage_source (dbt: datalake)  | CTAS/DROP TABLE allowed  | no  | $scratch  |
-| object_storage_root_path (dbt: root_path)  | the relative path in the object storage space  | no  | no_schema  |
-| file | don't name the table like the model, use that alias instead  | no  |    |
-
-
-
-```
-CREATE TABLE AS
-SELECT *
-FROM VALUES()[,()]
-```
-
-
-
-
-## View
-
-| adapter's specific configuration   | type   | required   | default  |
-|---|---|---|---|
-| dremio_space (dbt: database) | space | no | @user  |
-| space_root_folder(dbt: schema) | relative path in this space | no | no_schema |
-| alias | don't name the view like the model, use that alias instead | no |    |
-
-
-```
-CREATE OR REPLACE VIEW AS
-{{ sql }}
-```
-
-
-
-## Table
-
-| adapter's specific configuration   | type   | required   | default  |
-|---|---|---|---|
-| object_storage_source (dbt: datalake)  | CTAS/DROP TABLE allowed  | no  | $scratch  |
-| object_storage_root_path (dbt: root_path)  | the relative path in the object storage space  | no  | no_schema  |
-| file | don't name the table like the model, use that alias instead  | no  |    |
-
-
-
-```
-CREATE TABLE tblname [ (field1, field2, ...) ]
-[ (STRIPED, HASH, ROUNDROBIN) PARTITION BY (field1, field2, ..) ]
-[ DISTRIBUTE BY (field1, field2, ..) ]
-[ LOCALSORT BY (field1, field2, ..) ]
-[ STORE AS (opt1 => val1, opt2 => val3, ...) ]
-[ WITH SINGLE WRITER ]
-[ AS select_statement ]
-```
-
-
-
-## Incremental
-
-the <code>append</code>strategy is available in dbt when <code>dremio.iceberg.ctas.enabled=yes</code> in dremio.
-
-| adapter's specific configuration   | type   | required   | default  |
-|---|---|---|---|
-| object_storage_source (dbt: datalake) | CTAS/DROP TABLE allowed source's name | no | $scratch |
-| object_storage_root_path (dbt: root_path) | the relative path in the object storage space | no | no_schema |
-| incremental_strategy | only append for the moment | no | append |
-| on_schema_change [Jared: test this] | sync_all_columns, append_new_columns, fail, ignore | no | ignore |
-| file | don't name the table like the model, use that alias instead | no  |   |
-
-Other strategies will be implemented when dremio can `INSERT OVERWRITE` or `MERGE/UPDATE` in an iceberg table.
-
-
-## Reflection
-
-Ravjot:[ Dremio maintains physically optimized representations of source data known as Data Reflections. A Data Reflection is always associated with a single table or view, also known as its anchor.](https://docs.dremio.com/software/acceleration/reflections/)
-
-NOTE: Reflection management requires an admin account to read the `sys.reflections` table. In your project’s yaml file, ensure the `dremio:reflections_enabled`  option is set to `true`:
-
-
-```
-vars:
-  dremio:reflections_enabled: true
-```
-
-
-The table of configuration options below can be set under `vars` similar to `dremio:reflections_enabled` in your dbt_project.yml file. They can also be set in the reflection model’s sql file as such:
-
-
-```
-{{ config(materialized='reflection', 
-          reflection_type='aggregate', 
-          dimensions=['Datetime0'],
-          measures=['Num3', 'Int2'], 
-          computations=['COUNT','COUNT'])}}
-```
-
-
-The model definition will not contain a `SELECT` statement, but a simple :
-
-
-```
- -- depends_on: {{ ref('my_anchor') }}
-```
-
-
-| adapter's specific configuration   | reflection type   | type   | required   | default  |
-|---|---|---|---|---|
-| reflection_type | all | raw, aggregate | no | raw  |
-| display | raw | list of columns | no | all columns |
-| dimensions | aggregate | list of dimension columns | no | all non decimal/float/double columns  |
-| measures | aggregate | list of measure columns | no | all decimal/float/double columns  |
-| computations  | aggregate | list of specific computations. This list maps directly to the list of measures. | no | SUM, COUNT for each measure.  |
-| arrow_cache  | all  | is the reflection using arrow caching ?  | no  | false   |
-
- 
-## Format configuration
-
-When creating persisted models or sources in dbt, you can specify the format of the table. For persisted models, the format configuration can be specified using a project file, a property file or a config block ()
-[Model configurations | dbt Developer Hub](https://docs.getdbt.com/reference/model-configs) ). For sources, the format configuration can be specified with a project file or a property file ([Source configurations | dbt Developer Hub](https://docs.getdbt.com/reference/source-configs) ).
-
-
-### **Persisted Models**
-
-Persisted models can be created using seeds, and as tables or incremental materializations defaulting to the `iceberg` format.
-
-When persisted models are created using seeds or as tables, they can take the following formats with the default being `iceberg`.
-
-
-
-* `text`
-* `json`
-* `parquet`
-* `iceberg`
-
-**NOTE:** When persisted models are created as incremental materializations, they can **only** take the `iceberg` format.
-
-If using the `text` format, there are additional configuration options, however note that these do not show in PDS but rather only applied when running the VDS generated from the twin strategy.
-
-| Configuration option   | Description  |
+#### Additional Settings for the `excel` Value
+If using the `excel` format, there are additional settings; however, these do not show in PDS but rather only applied when running the VDS generated from the twin strategy.
+| Setting  | Description  |
 |---|---|
-| field_delimiter  | Field Delimiter Character  |
-| line_delimiter  | Line Delimiter Character  |
-| quote  | Character used to quote. e.g. if the field delimiter character is , and the quote character is ", using "hello, there" would ensure hello and there would not be separated.  |
-| comment  | Character used for comments.  |
-| skip_first_line  | Skip the first line of the file.  |
-| extract_header  | Extract the column names from the first line of the file.  |
-| trim_header  | Trims column names to a currently unknown number of characters.  |
-| auto_generated_column_names  | Create automatic columns if no column names are specified.  |
+| `extract_header` | Extract the column names from the first line of the file. |
+| `xls` | If the file is in the xls format instead of the xlsx format. Note: This option only works for xls files. |
+| `has_merged_cells` | Expands cells that have been merged in the Excel sheet. |
 
-
-### **Sources tables**
-
-Sources tables can have the same formats as persisted tables, with the addition of the `excel` and `delta` (delta lake) formats.
-
-If using the `excel` format, there are additional configuration options, however note that these do not show in PDS but rather only applied when running the VDS generated from the twin strategy.
-
-| Configuration option   | Description  |
+##### Additional Settings for the `text` Value
+If using the `text` format, there are additional settings; however, these do not show in PDS but rather only applied when running the VDS generated from the twin strategy.
+| Settings  | Description  |
 |---|---|
-| extract_header  | Extract the column names from the first line of the file.  |
-| xls  | If the file is in the xls format instead of the xlsx format. Note: This option only works for xls files.  |
-| has_merged_cells  | Expands cells that have been merged in the Excel sheet.  |
+| `field_delimiter`  | Field Delimiter Character  |
+| `line_delimiter`  | Line Delimiter Character  |
+| `quote`  | Character used to quote. e.g. if the field delimiter character is , and the quote character is ", using "hello, there" would ensure hello and there would not be separated.  |
+| `comment`  | Character used for comments.  |
+| `skip_first_line`  | Skip the first line of the file.  |
+| `extract_header`  | Extract the column names from the first line of the file.  |
+| `trim_header`  | Trims column names to a currently unknown number of characters.  |
+| `auto_generated_column_names`  | Create automatic columns if no column names are specified.  |
 
-## Partitioning configuration
+### Partitioning
+The `partitioning` configuration is an optional configuration for partitioning a `table` materialization.  
 
-Any materialization, except `view` or `ephemeral`, can be partitioned.
+| Option | Value | Default | Comment |
+| ---- | ---- | ---- | ---- |
+| `partition_by` | Names of columns, separated by commas | N/A | Mutually exclusive with `distribute_by` |
+| `partition_method` | `striped`, `hash`, `roundrobin` | `striped` | Valid only when used with `partition_by` |
+| `distribute_by` | Names of columns, separated by commas | N/A | Mutually exclusive with `partition_by` |
+| `localsort_by` | Names of columns, separated by commas | N/A | Used for sorting within each partition |
 
-| config   | materialization   | type   | required   | default   | notes   |     |
-|---|---|---|---|---|---|---|
-| partition_by | all | partition columns | no | N/A - needs to be specified | Mutually exclusive with distribute_by |    |
-| partition_method | all but reflection | striped, hash, roundrobin | no | striped | Only valid when used with partition_by |  |
-| partition_method | reflection | striped, consolidated | no | striped | Only valid when used with partition_by |  |
-| distribute_by | all but reflection (no effect on reflections) | distribution columns | no | N/A - needs to be specified | Mutually exclusive with partition_by |  |
-| localsort_by | all | sort columns within partition | no | N/A - no sorting |   |  |
-
-### Examples of `partition_by`
+#### Example of Using `partition_by`
 
 ```
 {{ config(
@@ -249,15 +90,7 @@ Any materialization, except `view` or `ephemeral`, can be partitioned.
 ) }}
 ```
 
-```
-{{ config(
-    materialized='reflection', 
-    reflection_type='raw', 
-    partition_by='cd_credit_rating'
-) }}
-```
-
-### Example of `partition_method` for All Materializations Except Reflections
+#### Example of Using `partition_method`
 
 ```
 {{ config(
@@ -268,18 +101,7 @@ Any materialization, except `view` or `ephemeral`, can be partitioned.
 ) }}
 ```
 
-### Example of `partition_method` for Reflections
-
-```
-{{ config(
-    materialized='reflection', 
-    reflection_type='raw', 
-    partition_by='cd_credit_rating',
-    partition_method='consolidated'
-) }}
-```
-
-### Example of `distribute_by`
+#### Example of Using `distribute_by`
 
 ```
 {{ config(
@@ -289,7 +111,7 @@ Any materialization, except `view` or `ephemeral`, can be partitioned.
 ) }}
 ```
 
-### Examples of `localsort_by`
+#### Examples of `localsort_by`
 
 ```
 {{ config(
@@ -309,11 +131,220 @@ Any materialization, except `view` or `ephemeral`, can be partitioned.
 ```
 
 
-## Twin strategy configuration
+## Incremental Models
+For an overview of what incremental models are, see [Incremental Models](https://docs.getdbt.com/docs/build/incremental-models) in the dbt documentation.
 
-Since tables can only be created in an object storage source and views can only be created in Dremio spaces, the adapter uses a twin strategy to determine how to handle creating a view with the same name as an existing table and vice versa. The three twin strategies are as follows:
+### Where to Create Them
+- Object storage
+- Scratch storage
+
+| Configuration | Description |
+| --- | --- |   
+| `object_storage_source` | The name of the filesystem in which to create tables from incremental models. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="/images/dbt-Samples.png"/> | 
+| `object_storage_path` | The path in the filesystem in which to create tables from incremental models. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SamplesPath.png" alt="'samples.dremio.com'.'Dremio University'"/> |
+*(The images are in the `Attachments` folder for this task.)*
+
+> [!Question]
+> What is the `file` configuration for?
+
+### Specifying How to Increment
+The optional `incremental_strategy` config tells the incremental model how to insert data into tables that are already built from the model. 
+- `append`: Insert new records without updating or overwriting any existing data. This is the only option and is set by default.
+
+### Specifying What to Do When a Schema Changes
+The `on_schema_change` configuration specifies how to update a table built from an incremental model when one or more columns are added to or removed from a schema. 
+
+The possible values are:
+- `sync_all_columns`
+- `append_new_columns`
+- `fail`
+- `ignore`
+
+### Formatting
+The `format` configuration is an optional configuration that determines the format of an incremental materialization. You can specify the `format` configuration in a project file, a property file or a `config` block. See [Model Confgurations](https://docs.getdbt.com/reference/model-configs) in the dbt documentation.
+- `iceberg`: Formats an incremental materialization as an Apache Iceberg table. This is the only option and is set by default.
+
+### Partitioning
+The `partitioning` configuration is an optional configuration for partitioning an incremental materialization. 
+
+| Option | Value | Default | Comment |
+| ---- | ---- | ---- | ---- |
+| `partition_by` | Names of columns, separated by commas | N/A | Mutually exclusive with `distribute_by` |
+| `partition_method` | `striped`, `hash`, `roundrobin` | `striped` | Valid only when used with `partition_by` |
+| `distribute_by` | Names of columns, separated by commas | N/A | Mutually exclusive with `partition_by` |
+| `localsort_by` | Names of columns, separated by commas | N/A | Used for sorting within each partition |
+
+#### Example of Using `partition_by`
+
+```
+{{ config(
+    materialized='table', 
+    partition_by='cd_credit_rating',
+    localsort_by='cd_marital_status',
+    partition_method='striped'
+) }}
+```
+
+#### Example of Using `partition_method`
+
+```
+{{ config(
+    materialized='table', 
+    partition_by='cd_credit_rating',
+    localsort_by='cd_marital_status',
+    partition_method='roundrobin'
+) }}
+```
+
+#### Example of Using `distribute_by`
+
+```
+{{ config(
+    materialized='table', 
+    distribute_by=[ 'cd_credit_rating', 'cd_marital_status' ],
+    localsort_by='cd_marital_status'
+) }}
+```
+
+#### Examples of `localsort_by`
+
+```
+{{ config(
+    materialized='table', 
+    partition_by='cd_credit_rating',
+    localsort_by='cd_marital_status',
+    partition_method='hash'
+) }}
+```
+
+```
+{{ config(
+    materialized='table', 
+    distribute_by=[ 'cd_credit_rating', 'cd_marital_status' ],
+    localsort_by='cd_marital_status'
+) }}
+```
 
 
+
+
+## Views
+A Dremio view (also known as a virtual dataset) is based on a Dremio table.
+> [!Question]
+> What is the `alias` configuration for? for providing the name of the view?
+
+### Where to Create Them
+In Dremio spaces.
+
+| Configuration | Description |
+| --- | --- | 
+| `dremio_space` | The value of the Dremio space in which to create views. The dbt alias is `database`.<br>The default value is `@<username>`, where `<username>` is the username in Dremio.<br>Non-default values correspond to the name in this location in the **Spaces** section of the Datasets page in Dremio: <img src="/images/dbt-Spaces.png" alt="Spaces1"/> |
+| `dremio_space_folder` | The folder in the Dremio space in which to create views. The dbt alias is `schema`. <br>The default is the root level of the space, and is represented by the value `no_schema`. <br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="/images/dbt-SpacesPath.png" alt="Folder1.Folder2" alt="Folder1.Folder2"/> Nested folders are separated with periods. Do not include the root `no_schema` in the paths of views.|
+*(The images are in the `Attachments` folder for this task.)*
+
+Paths in space are recursive, like filesystem folders : `dbt.internal."my folder's name"`. Dots are not allowed in folder names. 
+The root level of a space is represented as `no_schema`. To materialize a model contained in the folder  `my_dbt_project/models/examples` at the root folder of the space `mySpace`, you would set the `examples` configuration in `my_dbt_project/dbt_project.yml` like this:
+
+```
+models:
+  my_dbt_project:
+    examples:
+      +dremio_space: mySpace
+      +space_folder: no_schema
+```
+
+Note that you can also use the equivalent dbt terminology i.e. `+database: mySpace`, `+schema: no_schema`
+
+Folders that do not exist are created if the user running a model has the appropriate permission. However, the space must already exist in Dremio before the model is run. 
+
+Do not include the root folder `no_schema` in the paths of views.
+
+Dremio accepts almost any string character in the objects' names. Therefore, the adapter double-quotes each part of the `space.folder.name` path of a view. If you specify nested folders in the path of a view, each folder's name is double-quoted. Example: `"space"."folder"."sub-folder"."sub-sub-folder"."identifier"`
+
+## Reflections
+
+> [!Question]
+> What type of materialization is a reflection?
+
+### Where to Create Them
+> [!Question]
+> Where does one create reflections?
+
+Ravjot, quoting the Dremio documentation:[ Dremio maintains physically optimized representations of source data known as Data Reflections. A Data Reflection is always associated with a single table or view, also known as its anchor.](https://docs.dremio.com/software/acceleration/reflections/)
+
+NOTE: Reflection management requires an admin account to read the `sys.reflections` table. 
+
+The table of configuration options below can be set under `vars` in your `dbt_project.yml` file. They can also be set in the reflection model’s sql file, like this:
+```
+{{ config(materialized='reflection', 
+          reflection_type='aggregate', 
+          dimensions=['Datetime0'],
+          measures=['Num3', 'Int2'], 
+          computations=['COUNT','COUNT'])}}
+```
+
+The model definition will not contain a `SELECT` statement, but a simple :
+```
+ -- depends_on: {{ ref('my_anchor') }}
+```
+
+
+| Configuration   | Reflection type   | Value | Default  |
+|---|---|---|---|
+| `reflection_type` | Both | `raw`, `aggregate` | raw  |
+| `display` | `raw` | Names of columns to include in a reflection, separated by commas | All columns |
+| `dimensions` | `aggregate` | Names of columns to use as dimension columns, separated by commas | All non-decimal, float, and double columns  |
+| `measures` | `aggregate` | Names of columns to use as measure columns, separated by commas | All decimal, float, and double columns  |
+| `computations`  | `aggregate` | list of specific computations. This list maps directly to the list of measures. | SUM, COUNT for each measure  |
+
+> [!Question]
+> Which computations are allowed?
+
+> [!Question]
+> In which formats can reflections be in?
+
+### Partitioning
+The `partitioning` configuration is an optional configuration for partitioning a reflection. 
+
+| Option | Value | Default | Comment |
+| ---- | ---- | ---- | ---- |
+| `partition_by` | Names of columns, separated by commas | N/A |  |
+| `partition_method` | `striped`, `consolidated`| `striped` |  |
+| `localsort_by` | Names of columns, separated by commas | N/A | Used for sorting within each partition |
+
+#### Example of `partition_by`
+
+```
+{{ config(
+    materialized='table', 
+    partition_by='cd_credit_rating',
+    localsort_by='cd_marital_status',
+    partition_method='striped'
+) }}
+```
+
+```
+{{ config(
+    materialized='reflection', 
+    reflection_type='raw', 
+    partition_by='cd_credit_rating'
+) }}
+```
+
+#### Example of `partition_method` for Reflections
+
+```
+{{ config(
+    materialized='reflection', 
+    reflection_type='raw', 
+    partition_by='cd_credit_rating',
+    partition_method='consolidated'
+) }}
+```
+
+
+# Twin-Strategy Configuration
+Dremio tables can be created only in object storage and Dremio views can be created only in Dremio spaces. Therefore,  the adapter uses a twin strategy to determine how to handle creating a view with the same name as an existing table and vice versa. The three twin strategies are as follows:
 
 * **allow** sql object homonyms of different types (relaxed behavior) : if a model changes relation type, the previous table or view remains.
 * **prevent** sql object homonym creation, dropping the previous relation of different type if it exists : the previous table or view is dropped.
@@ -323,26 +354,24 @@ Since tables can only be created in an object storage source and views can only 
 |---|---|---|---|---|
 | twin_strategy | every materialization but reflection | allow, prevent, clone | no | clone |
 
-It should be safe as long as you don't play with `alias` and/or `file` configs.
+> [!Question]
+> Where does this configuration go? Is it used in settings for tables or settings for views?
+> If it is used in settings for both tables and views, could there ever be a conflict, in which the config value in the model for a table is, say, `allow`, while the value in the model for views on that table is, say, `prevent`?
 
-
-## External queries
-
-dremio can send native SQL to external sources set up in Dremio as a Database Source. This is known as[ "External Queries"](https://docs.dremio.com/software/data-sources/external-queries/).
+# Querying External Sources
+Dremio can send native SQL queries to external sources set up in Dremio as database sources. Such queries are known as[ "External Queries"](https://docs.dremio.com/software/data-sources/external-queries/).
 
 External queries can be set in models with the following materializations:
-
-
-
 * `view`
 * `table`
 * `incremental`
 
-First, ensure that the `external_query` configuration option is set to `true` in the config block in the model. The SQL being ran must not use `ref()` or `source()`, instead only `[schema.]table` paths. To set which Database Source the external query uses, at least one `-- depends_on : {{ source("&lt;source_name>", "&lt;table_name>") }}` must be added to the model's SQL.
+## Prerequisite Steps
+1. Ensure that the `external_query` configuration option is set to `true` in the config block in the model. The SQL being ran must not use `ref()` or `source()`, instead only `[schema.]table` paths. 
+2. Set which Database Source the external query uses, at least one `-- depends_on : {{ source("&lt;source_name>", "&lt;table_name>") }}` must be added to the model's SQL.
+3. Create a `schema.yml` file that specifies the source and source tables.
 
-e.g.
-
-
+## Example Model
 ```
 {{ config(
     external_query="true",
@@ -355,12 +384,7 @@ FROM public.countries
 -- depends_on : {{ source( "external_source", "external_table") }}
 ```
 
-
-Furthermore, in order to set what the source and source table are, a `schema.yml` file must also be created, containing the source (including name and tables).
-
-e.g.
-
-
+## Example `schema.yml` file
 ```
 version: 2
 
@@ -372,10 +396,7 @@ sources:
 
 ```
 
-
-In the example, dbt will run the following query in Dremio :
-
-
+If you were to use these two examples, running the model would cause dbt to run this query in Dremio:
 ```
 create or replace view "@dremio"."select_external_query" as (
     select *
@@ -388,5 +409,13 @@ FROM public.countries
   )
 ```
 
+# Using Multiple Environments
+A same dremio installation could handle several data environments (dev, prod, etc.). In order to group sources by environment, you can add the optional `environment` configuration in `.dbt/profiles.yml`to map data environments between Dremio and dbt :
 
+* On Dremio: when adding a data source, add a desired prefix the name of the source. For example, if adding a Postgres data source containing ‘gold’ flight recordings data, name the data source `gold_flight_recordings`(alternatively you could go with almost any prefix: `prod`, `dev`, `bronze`, etc.).
+* Add the `environment: gold` configuration in `.dbt/profiles.yml`
+* In a dbt model: use  :`{{target.environment}}_flight_recordings` to resolve to `gold_flight_recordings`datasource
 
+This way you can separately configure input sources and output `tables/views` in `object storage/spaces`.
+
+Note that the `environment` setting is not automatically present in a dbt profile.
