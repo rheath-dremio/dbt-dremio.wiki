@@ -5,6 +5,8 @@ For an overview of what seeds are, refer to [Seeds](https://docs.getdbt.com/docs
 - Object storage
 - Scratch storage
 
+[[https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png|alt=Object Storage section of the Datasets page in Dremio]]
+
 | Configuration | Description |
 | --- | --- |   
 | `object_storage_source` | The name of the filesystem in which to store seeds. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: [[https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png|alt=Object Storage section of the Datasets page in Dremio]] | 
