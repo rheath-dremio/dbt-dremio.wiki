@@ -340,20 +340,38 @@ The `partitioning` configuration is an optional configuration for partitioning a
 ```
 
 
-# Twin-Strategy Configuration
-Dremio tables can be created only in object storage and Dremio views can be created only in Dremio spaces. Therefore,  the adapter uses a twin strategy to determine how to handle creating a view with the same name as an existing table and vice versa. The three twin strategies are as follows:
+# (Optional) Twin-Strategy Configuration
+Dremio tables can be created only in object storage and Dremio views can be created only in Dremio spaces. Therefore, the adapter uses a twin strategy to determine how to handle creating a view with the same name as an existing table and vice versa. 
 
-* **allow** sql object homonyms of different types (relaxed behavior) : if a model changes relation type, the previous table or view remains.
-* **prevent** sql object homonym creation, dropping the previous relation of different type if it exists : the previous table or view is dropped.
-* **clone** a table relation as a view, in order to have a direct access to the model's dataset from the space layer. That time the view is neither left untouched nor dropped, but its definition is replaced with a straight `select * from {{ the_new_table_relation }}`.
+| Configuration  | Applicable Materializations  | Possible Values  | Default |
+|---|---|---|---|
+| twin_strategy | every materialization but reflection | allow, prevent, clone | clone |
 
-| config  | materialization  | type  | required  | default |
-|---|---|---|---|---|
-| twin_strategy | every materialization but reflection | allow, prevent, clone | no | clone |
+## The `allow` Strategy
+Allows materializations of different types to have the same names. For example, if the materialized view `"mySpace"."myFolder"."customers"` exists in a space, it is possible to materialize the table `"mySource"."myFolder"."customers"` in object storage. And vice-versa. 
 
-> [!Question]
-> Where does this configuration go? Is it used in settings for tables or settings for views?
-> If it is used in settings for both tables and views, could there ever be a conflict, in which the config value in the model for a table is, say, `allow`, while the value in the model for views on that table is, say, `prevent`?
+## The `prevent` Strategy
+Prevents materializations of different types from having the same names. For example, if the materialized view `"mySpace"."myFolder"."customers"` exists in a space, then materializaing the table `"mySource"."myFolder"."customers"` in object storage drops `"mySpace"."myFolder"."customers"`. And vice-versa. 
+
+## The `clone` Strategy
+- If you materialize a table that has the same name as an existing view, the definition of the view is changed to a `select *` on the table. For example, if the materialized view `"mySpace"."myFolder"."customers"` exists in a space, and you materialize the table `"mySource"."myFolder"."customers"` in object storage, the definition of the view changes to `select * from {{ "mySource"."myFolder"."customers" }}`.
+- If you materialize a view that has the same name as an existing table, the view is defined as a `select *` on the table. For example, if the materialized table `"mySource"."myFolder"."customers"` exists in object storage, and you materialize the view `"mySpace"."myFolder"."customers"`, the view is defined as `select * from {{ "mySource"."myFolder"."customers" }}`.
+
+## Example of Setting the Twin Strategy in a Model's config Block
+```
+{{ config(materialized='table', twin_strategy='prevent') }}
+```
+
+## Example of Setting the Twin Strategy in a Project's YAML File
+```
+models:
+ test_proj:
+  # Config indicated by + and applies to all files under models/example/
+  example:
+   +materialized: view
+   +twin_strategy: prevent
+```
+
 
 # Querying External Sources
 Dremio can send native SQL queries to external sources set up in Dremio as database sources. Such queries are known as[ "External Queries"](https://docs.dremio.com/software/data-sources/external-queries/).
