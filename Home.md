@@ -32,7 +32,7 @@ A Dremio table (also known as a physical dataset) is a `table` materialization t
 > [!Question]
 > What is the `file` configuration for?
 
-### Formatting Tables
+### (Optional) Formatting Tables
 The `format` configuration is an optional configuration that determines the format of a persisted table. 
 
 For `table` materializations created from sources, you can specify the `format` configuration in a project file or a property file. For `table` materializations created from seeds, you can specify the `format` configuration in a project file, a property file or a `config` block. See [Model Confgurations](https://docs.getdbt.com/reference/model-configs) in the dbt documentation.
@@ -68,8 +68,8 @@ If using the `text` format, there are additional settings; however, these do n
 | `trim_header`  | Trims column names to a currently unknown number of characters.  |
 | `auto_generated_column_names`  | Create automatic columns if no column names are specified.  |
 
-### Partitioning Tables
-The `partitioning` configuration is an optional configuration for partitioning a `table` materialization.  
+### (Optional) Partitioning Tables
+The `partitioning` configuration partitions a `table` materialization.  
 
 | Option | Value | Default | Comment |
 | ---- | ---- | ---- | ---- |
@@ -158,12 +158,12 @@ The possible values are:
 - `fail`
 - `ignore`
 
-### Formatting Incremental Materializations
+### (Optional) Formatting Incremental Materializations
 The `format` configuration is an optional configuration that determines the format of an incremental materialization. You can specify the `format` configuration in a project file, a property file or a `config` block. See [Model Confgurations](https://docs.getdbt.com/reference/model-configs) in the dbt documentation.
 - `iceberg`: Formats an incremental materialization as an Apache Iceberg table. This is the only option and is set by default.
 
-### Partitioning Incremental Materializations
-The `partitioning` configuration is an optional configuration for partitioning an incremental materialization. 
+### (Optional) Partitioning Incremental Materializations
+The `partitioning` configuration partitions an incremental materialization. 
 
 | Option | Value | Default | Comment |
 | ---- | ---- | ---- | ---- |
@@ -300,8 +300,8 @@ The model definition will not contain a `SELECT` statement, but a simple :
 > [!Question]
 > In which formats can reflections be in?
 
-### Partitioning Reflections
-The `partitioning` configuration is an optional configuration for partitioning a reflection. 
+### (Optional) Partitioning Reflections
+The `partitioning` configuration partitions a reflection. 
 
 | Option | Value | Default | Comment |
 | ---- | ---- | ---- | ---- |
