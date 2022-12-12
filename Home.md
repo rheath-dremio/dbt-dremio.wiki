@@ -302,13 +302,7 @@ The model definition will not contain a `SELECT` statement, but a simple :
 | `display` | `raw` | Names of columns to include in a reflection, separated by commas | All columns |
 | `dimensions` | `aggregate` | Names of columns to use as dimension columns, separated by commas | All non-decimal, float, and double columns  |
 | `measures` | `aggregate` | Names of columns to use as measure columns, separated by commas | All decimal, float, and double columns  |
-| `computations`  | `aggregate` | list of specific computations. This list maps directly to the list of measures. | SUM, COUNT for each measure  |
-
-> [!Question]
-> Which computations are allowed?
-
-> [!Question]
-> In which formats can reflections be in?
+| `computations`  | `aggregate` | The list of computations to use. The supported computations are SUM, MIN, MAX, COUNT, and APPROX_COUNT_DISTINCT. This list maps directly to the list of measures. | SUM, COUNT for each measure  |
 
 ### (Optional) Partitioning Reflections
 The `partitioning` configuration partitions a reflection. 
