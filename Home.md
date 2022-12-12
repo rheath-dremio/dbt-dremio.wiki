@@ -276,6 +276,21 @@ The table of configuration options below can be set under `vars` in your `dbt_pr
           dimensions=['Datetime0'],
           measures=['Num3', 'Int2'], 
           computations=['COUNT','COUNT'])}}
+-- depends_on: {{ ref('my_anchor') }}
+```
+
+Another example:
+
+```
+{{ config(materialized='reflection', 
+reflection_type='aggregate', 
+dimensions=['Datetime0'], 
+dimensions_by_day=['Datetime0'], 
+measures=['Num3', 'Int2'], 
+computations=['MIN,SUM','COUNT'], 
+arrow_cache=true) }}
+
+-- depends_on: {{ ref('my_anchor') }}
 ```
 
 The model definition will not contain a `SELECT` statement, but a simple :
