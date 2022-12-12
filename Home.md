@@ -260,12 +260,10 @@ Dremio accepts almost any string character in the objects' names. Therefore, the
 
 ## Reflections
 
-> [!Question]
-> What type of materialization is a reflection?
+A reflection is a materialization that corresponds to a reflection in Dremio.
 
 ### Where to Create Them
-> [!Question]
-> Where does one create reflections?
+You do not specify where to create reflections. Reflections are automatically created in Dremio's reflection store.
 
 Ravjot, quoting the Dremio documentation:[ Dremio maintains physically optimized representations of source data known as Data Reflections. A Data Reflection is always associated with a single table or view, also known as its anchor.](https://docs.dremio.com/software/acceleration/reflections/)
 
