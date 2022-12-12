@@ -265,9 +265,7 @@ A reflection is a materialization that corresponds to a reflection in Dremio.
 ### Where to Create Them
 You do not specify where to create reflections. Reflections are automatically created in Dremio's reflection store.
 
-Ravjot, quoting the Dremio documentation:[ Dremio maintains physically optimized representations of source data known as Data Reflections. A Data Reflection is always associated with a single table or view, also known as its anchor.](https://docs.dremio.com/software/acceleration/reflections/)
-
-NOTE: Reflection management requires an admin account to read the `sys.reflections` table. 
+## Configuring Reflections
 
 The table of configuration options below can be set under `vars` in your `dbt_project.yml` file. They can also be set in the reflection model’s sql file, like this:
 ```
@@ -297,7 +295,6 @@ The model definition will not contain a `SELECT` statement, but a simple :
 ```
  -- depends_on: {{ ref('my_anchor') }}
 ```
-
 
 | Configuration   | Reflection type   | Value | Default  |
 |---|---|---|---|
