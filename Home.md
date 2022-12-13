@@ -270,7 +270,10 @@ You do not specify where to create reflections. Reflections are automatically cr
 
 ## Configuring Reflections
 
-The table of configuration options below can be set under `vars` in your `dbt_project.yml` file. They can also be set in the reflection model’s sql file, like this:
+The table of configuration options below can be set under `vars` in your `dbt_project.yml` file. They can also be set in the reflection model’s sql file. In these two examples, `my_anchor` is a placeholder for the name of the dataset that the reflection is built from.
+
+**Example 1**
+
 ```
 {{ config(materialized='reflection', 
           reflection_type='aggregate', 
@@ -280,7 +283,7 @@ The table of configuration options below can be set under `vars` in your `dbt_pr
 -- depends_on: {{ ref('my_anchor') }}
 ```
 
-Another example:
+**Example 2**
 
 ```
 {{ config(materialized='reflection', 
