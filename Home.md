@@ -11,8 +11,8 @@ For an overview of what seeds are, refer to [Seeds](https://docs.getdbt.com/docs
 | `object_storage_source` | The name of the filesystem in which to store seeds. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png" alt="Object Storage section of the Datasets page in Dremio"/> | 
 | `object_storage_path` | The path in the filesystem in which to store seeds. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-SamplesPath.png" alt="Path shown on the Datasets page in Dremio"/> |
 
-> [!Question]
-> What is the `file` configuration for? for providing the name of the file for a seed.
+## Naming Seeds
+By default, seeds are given the same name as the file used to create them. Use the `file` configuration to give a seed a non-default name.
 
 
 # Materializations
@@ -29,8 +29,8 @@ A Dremio table (also known as a physical dataset) is a `table` materialization t
 | `object_storage_source` | The name of the filesystem in which to create tables. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png" alt="Object Storage section of the Datasets page in Dremio"/> | 
 | `object_storage_path` | The path in the filesystem in which to create tables. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-SamplesPath.png" alt="Path shown on the Datasets page in Dremio"/> |
 
-> [!Question]
-> What is the `file` configuration for?
+## Naming Tables
+By default, tables are given the same name as the model used to create them. Use the `file` configuration to give a table a non-default name. For example, a model named `my_basic_table.sql` creates by default a table named `my_basic_table`. With the `file` configuration, you could create instead a table named `my_differently-named-basic-table`.
 
 ### (Optional) Formatting Tables
 The `format` configuration is an optional configuration that determines the format of a persisted table. 
