@@ -29,7 +29,7 @@ A Dremio table (also known as a physical dataset) is a `table` materialization t
 | `object_storage_source` | The name of the filesystem in which to create tables. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png" alt="Object Storage section of the Datasets page in Dremio"/> | 
 | `object_storage_path` | The path in the filesystem in which to create tables. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-SamplesPath.png" alt="Path shown on the Datasets page in Dremio"/> |
 
-## Naming Tables
+### Naming Tables
 By default, tables are given the same name as the model used to create them. Use the `file` configuration to give a table a non-default name. For example, a model named `my_basic_table.sql` creates by default a table named `my_basic_table`. With the `file` configuration, you could create instead a table named `my_differently-named-basic-table`.
 
 ### (Optional) Formatting Tables
@@ -142,7 +142,7 @@ For an overview of what incremental models are, see [Incremental Models](https:/
 | `object_storage_source` | The name of the filesystem in which to create tables from incremental models. The dbt alias is `datalake`.<br>The default value is `$scratch`. <ul><li>In Dremio Software, the `$scratch` location points by default to the `/scratch` directory under Dremio's configured [distributed cache location](https://docs.dremio.com/software/deployment/distributed-storage/) (`paths.dist` property in **dremio.conf**). There are no security protocols or permissions associated with this location -- it is readable and writable by all users.</li><li>If you are using Dremio Cloud, `$scratch` always points to the `/scratch` directory. You can find more information about this directory [here](https://docs.dremio.com/cloud/data/scratch/).</li></ul>Non-default values correspond to the name of a source in the **Object Storage** section of the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-Samples.png" alt="Object Storage section of the Datasets page in Dremio"/> | 
 | `object_storage_path` | The path in the filesystem in which to create tables from incremental models. The dbt alias is `root_path`.<br>The default is the root level of the filesystem, represented as the value `no_schema`.  Nested folders in the path are separated with periods.<br>Non-default values correspond to the path in this location in the Datasets page in Dremio: <img src="https://github.com/rheath-dremio/dbt-dremio/blob/main/wiki-images/dbt-SamplesPath.png" alt="Path shown on the Datasets page in Dremio"/> |
 
-## Naming Incremental Materializations
+### Naming Incremental Materializations
 By default, incremental materializations are given the same name as the model used to create them. Use the `file` configuration to give an incremental materialization a non-default name. For example, a model named `my_basic_incremental.sql` creates by default an incremental materialization named `my_basic_incremental`. With the `file` configuration, you could create instead an incremental materialization named `my_differently-named-basic-incremental`.
 
 ### Specifying How to Increment
@@ -257,6 +257,9 @@ Folders that do not exist are created if the user running a model has the approp
 Do not include the root folder `no_schema` in the paths of views.
 
 Dremio accepts almost any string character in the objects' names. Therefore, the adapter double-quotes each part of the `space.folder.name` path of a view. If you specify nested folders in the path of a view, each folder's name is double-quoted. Example: `"space"."folder"."sub-folder"."sub-sub-folder"."identifier"`
+
+### Naming Views
+By default, views are given the same name as the model used to create them. Use the `alias` configuration to give a view a non-default name. For example, a model named `my_basic_view.sql` creates by default a view named `my_basic_view`. With the `alias` configuration, you could create instead a view named `my_differently-named-basic-view`.
 
 ## Reflections
 
