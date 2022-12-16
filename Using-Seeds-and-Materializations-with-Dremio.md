@@ -228,8 +228,6 @@ The `partitioning` configuration partitions an incremental materialization.
 
 ## Views
 A Dremio view (also known as a virtual dataset) is a `view` materialization that is based on a Dremio table.
-> [!Question]
-> What is the `alias` configuration for? for providing the name of the view?
 
 ### Where to Create Them
 In Dremio spaces.
@@ -393,7 +391,7 @@ External queries can be set in models with the following materializations:
 
 ## Prerequisite Steps
 1. Ensure that the `external_query` configuration option is set to `true` in the config block in the model. The SQL being ran must not use `ref()` or `source()`, instead only `[schema.]table` paths. 
-2. Set which Database Source the external query uses, at least one `-- depends_on : {{ source("&lt;source_name>", "&lt;table_name>") }}` must be added to the model's SQL.
+2. Set which Database Source the external query uses, at least one `-- depends_on : {{ source("<source_name>", "<table_name>") }}` must be added to the model's SQL.
 3. Create a `schema.yml` file that specifies the source and source tables.
 
 ## Example Model
